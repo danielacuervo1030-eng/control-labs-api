@@ -1,35 +1,42 @@
-
 import { Request, Response, NextFunction } from 'express';
+import { DomainError } from '../errors/domain.error';
+
+const domainErrorStatus: Record<DomainError['code'], number> = {
+  VALIDATION_ERROR: 400,
+  NOT_FOUND: 404,
+  CONFLICT: 409
+};
 
 export const globalErrorHandler = (
-  err: unknown,
-  _req: Request,
+  error: Error,
+  req: Request,
   res: Response,
   next: NextFunction
 ): void => {
-  if (res.headersSent) {
-    next(err);
-    return;
-  }
+  console.error(error);
 
-  if (
-    typeof err === 'object' &&
-    err !== null &&
-    'type' in err &&
-    err.type === 'entity.parse.failed'
-  ) {
-    res.status(400).json({
+  if (error instanceof DomainError) {
+    res.status(domainErrorStatus[error.code]).json({
       success: false,
-      error: 'El cuerpo JSON está malformado.'
+      error: error.message,
+      code: error.code
     });
     return;
   }
 
-  console.error(err);
+  if (
+    error instanceof SyntaxError &&
+    'body' in error
+  ) {
+    res.status(400).json({
+      success: false,
+      error: 'El formato del JSON enviado no es válido.'
+    });
+    return;
+  }
 
   res.status(500).json({
-    status: 'error',
-    message: 'Error interno del servidor en ControlLabs',
-    timestamp: new Date().toISOString()
+    success: false,
+    error: 'Error interno del servidor.'
   });
 };
