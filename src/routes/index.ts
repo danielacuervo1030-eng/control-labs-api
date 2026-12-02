@@ -10,4 +10,4 @@ router.use('/users', usersRoutes);
 router.use('/labs', labsRoutes);
 router.use('/equipments', equipmentsRoutes);
 
-export default router;
+export default router; 
