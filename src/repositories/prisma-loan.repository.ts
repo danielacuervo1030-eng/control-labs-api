@@ -1,4 +1,3 @@
-
 import { prisma } from '../database/prisma';
 import { ICreateLoanDTO } from '../Dtos/loan.dto';
 import {
@@ -28,9 +27,20 @@ export class PrismaLoanRepository implements LoanRepository {
 
   async findAll(filters?: LoanFilters): Promise<Loan[]> {
     const loans = await prisma.loan.findMany({
-      where: filters?.roomId
-        ? { roomId: filters.roomId }
-        : undefined
+      where: {
+        ...(filters?.roomId && {
+          roomId: filters.roomId
+        }),
+        ...(filters?.guardaId && {
+          guardaId: filters.guardaId
+        }),
+        ...(filters?.instructorId && {
+          instructorId: filters.instructorId
+        })
+      },
+      orderBy: {
+        createdAt: 'desc'
+      }
     });
 
     return loans.map((loan) => ({

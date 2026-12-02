@@ -4,39 +4,32 @@ import { DomainError } from '../errors/domain.error';
 const domainErrorStatus: Record<DomainError['code'], number> = {
   VALIDATION_ERROR: 400,
   NOT_FOUND: 404,
-  CONFLICT: 409
+  CONFLICT: 409,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403
 };
 
 export const globalErrorHandler = (
-  error: Error,
-  req: Request,
+  error: unknown,
+  _req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ): void => {
-  console.error(error);
-
   if (error instanceof DomainError) {
     res.status(domainErrorStatus[error.code]).json({
       success: false,
-      error: error.message,
-      code: error.code
+      error: error.message
     });
     return;
   }
 
-  if (
-    error instanceof SyntaxError &&
-    'body' in error
-  ) {
-    res.status(400).json({
-      success: false,
-      error: 'El formato del JSON enviado no es válido.'
-    });
-    return;
-  }
+  const message =
+    error instanceof Error
+      ? error.message
+      : 'Error interno del servidor';
 
   res.status(500).json({
     success: false,
-    error: 'Error interno del servidor.'
+    error: message
   });
 };

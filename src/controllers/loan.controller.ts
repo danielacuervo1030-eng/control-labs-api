@@ -10,7 +10,11 @@ export class LoanController {
     next: NextFunction
   ): Promise<void> {
     try {
-      const loan = await loanService.createLoan(req.body);
+      if (!req.user) {
+        throw new DomainError('UNAUTHORIZED', 'Debes iniciar sesión.');
+      }
+
+      const loan = await loanService.createLoan(req.body, req.user);
 
       res.status(201).json({
         success: true,
@@ -28,6 +32,10 @@ export class LoanController {
     next: NextFunction
   ): Promise<void> {
     try {
+      if (!req.user) {
+        throw new DomainError('UNAUTHORIZED', 'Debes iniciar sesión.');
+      }
+
       const roomId = req.query.roomId;
 
       if (roomId !== undefined && typeof roomId !== 'string') {
@@ -39,7 +47,7 @@ export class LoanController {
 
       const filters: LoanFilters = roomId ? { roomId } : {};
 
-      const loans = await loanService.getLoans(filters);
+      const loans = await loanService.getLoans(filters, req.user);
 
       res.status(200).json({
         success: true,
@@ -56,8 +64,12 @@ export class LoanController {
     next: NextFunction
   ): Promise<void> {
     try {
+      if (!req.user) {
+        throw new DomainError('UNAUTHORIZED', 'Debes iniciar sesión.');
+      }
+
       const id = Number(req.params.id);
-      const loan = await loanService.getLoanDetail(id);
+      const loan = await loanService.getLoanDetail(id, req.user);
 
       res.status(200).json({
         success: true,
@@ -74,8 +86,12 @@ export class LoanController {
     next: NextFunction
   ): Promise<void> {
     try {
+      if (!req.user) {
+        throw new DomainError('UNAUTHORIZED', 'Debes iniciar sesión.');
+      }
+
       const id = Number(req.params.id);
-      const loan = await loanService.acceptLoan(id);
+      const loan = await loanService.acceptLoan(id, req.user);
 
       res.status(200).json({
         success: true,
